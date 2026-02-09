@@ -42,24 +42,24 @@ echo "  Containers detenidos."
 
 # 3. Cloud Run (opcional)
 if [ "${1:-}" = "--cloud" ]; then
-    echo "[3/3] Pausando Cloud Run (min-instances=0, max-instances=0)..."
+    echo "[3/3] Eliminando servicio Cloud Run..."
 
     PROJECT_ID=$(gcloud config get-value project 2>/dev/null)
     REGION=${GCP_REGION:-us-central1}
 
     if [ -n "$PROJECT_ID" ]; then
-        gcloud run services update contadormx-frontend \
+        gcloud run services delete contadormx-frontend \
             --region "$REGION" \
-            --min-instances 0 \
-            --max-instances 0 \
-            --project "$PROJECT_ID" 2>&1 && \
-        echo "  Cloud Run pausado (0 instancias). No genera costos." || \
-        echo "  Aviso: No se pudo pausar Cloud Run."
+            --project "$PROJECT_ID" \
+            --quiet 2>&1 && \
+        echo "  Cloud Run eliminado. Para re-deployar: ./scripts/deploy-to-cloudrun.sh" || \
+        echo "  Aviso: No se pudo eliminar Cloud Run (puede que no exista)."
     else
         echo "  Aviso: No hay proyecto GCP configurado. Salta Cloud Run."
     fi
 else
-    echo "[3/3] Cloud Run: sin cambios (usa --cloud para pausar)"
+    echo "[3/3] Cloud Run: sin cambios (usa --cloud para eliminar)"
+    echo "  Nota: Cloud Run con min-instances=0 no genera costos sin trafico."
 fi
 
 echo ""

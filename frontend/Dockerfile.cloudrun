@@ -1,0 +1,20 @@
+FROM nginx:alpine
+
+# Copiar template de configuracion nginx
+COPY nginx-cloudrun.conf /etc/nginx/nginx.conf.template
+
+# Copiar archivos estaticos del frontend
+COPY . /usr/share/nginx/html
+
+# Limpiar archivos no-estaticos del directorio HTML
+RUN rm -f /usr/share/nginx/html/Dockerfile* \
+          /usr/share/nginx/html/nginx*.conf \
+          /usr/share/nginx/html/.gcloudignore \
+          /usr/share/nginx/html/.dockerignore
+
+RUN chown -R nginx:nginx /usr/share/nginx/html
+
+EXPOSE 8080
+
+# envsubst solo reemplaza BACKEND_URL, dejando intactas las variables nginx ($uri, $host, etc.)
+CMD ["/bin/sh", "-c", "envsubst '${BACKEND_URL}' < /etc/nginx/nginx.conf.template > /etc/nginx/nginx.conf && nginx -g 'daemon off;'"]

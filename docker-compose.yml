@@ -1,0 +1,147 @@
+version: "3.8"
+
+services:
+  # PostgreSQL
+  postgres:
+    image: postgres:16-alpine
+    container_name: contadormx-postgres
+    environment:
+      POSTGRES_USER: contadormx_user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-contadormx_dev_2026}
+      POSTGRES_DB: contadormx
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U contadormx_user"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - contadormx-network
+    restart: unless-stopped
+
+  # Redis
+  redis:
+    image: redis:7-alpine
+    container_name: contadormx-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    networks:
+      - contadormx-network
+    restart: unless-stopped
+
+  # vLLM con GPU
+  vllm:
+    image: vllm/vllm-openai:latest
+    container_name: contadormx-vllm
+    ports:
+      - "8080:8000"
+    volumes:
+      - ./models:/models:ro
+      - ${HF_CACHE_DIR:-./hf_cache}:/root/.cache/huggingface
+    environment:
+      - HUGGING_FACE_HUB_TOKEN=${HF_TOKEN:-}
+    command: >
+      --model ${VLLM_MODEL:-/models/samples_0}
+      --gpu-memory-utilization ${GPU_MEMORY_UTILIZATION:-0.85}
+      --max-model-len ${MAX_MODEL_LEN:-4096}
+      --max-num-batched-tokens 4096
+      --max-num-seqs 8
+      --dtype float16
+      --trust-remote-code
+      --host 0.0.0.0
+      --port 8000
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    networks:
+      - contadormx-network
+    restart: unless-stopped
+
+  # Backend FastAPI
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: contadormx-backend
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data/chroma_db:/app/data/chroma_db
+      - ./knowledge_base:/app/knowledge_base:ro
+    environment:
+      - DATABASE_URL=postgresql://contadormx_user:${POSTGRES_PASSWORD:-contadormx_dev_2026}@postgres:5432/contadormx
+      - REDIS_URL=redis://redis:6379
+      - VLLM_API_URL=http://host.docker.internal:11434
+      - VLLM_MODEL_NAME=qwen3-coder
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - JWT_SECRET=${JWT_SECRET:-change-this-in-production-minimum-64-chars-random}
+      - EMBEDDING_MODEL=paraphrase-multilingual-MiniLM-L12-v2
+      - CHROMA_DB_PATH=/app/data/chroma_db
+      - KNOWLEDGE_BASE_PATH=/app/knowledge_base
+      - DEBUG=${DEBUG:-false}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    networks:
+      - contadormx-network
+    restart: unless-stopped
+
+  # Frontend Nginx
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: contadormx-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - contadormx-network
+    restart: unless-stopped
+
+networks:
+  contadormx-network:
+    name: contadormx-network
+    driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:

@@ -1,0 +1,62 @@
+# ============== SECRETS ==============
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*.json
+service-account*.json
+
+# ============== PYTHON ==============
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+.eggs/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# ============== MODELS & DATA ==============
+models/
+!models/.gitkeep
+data/
+*.bin
+*.safetensors
+*.gguf
+*.pt
+*.pth
+*.onnx
+hf_cache/
+
+# ============== DOCKER ==============
+*.log
+docker-compose.override.yml
+
+# ============== IDE ==============
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ============== OS ==============
+.DS_Store
+Thumbs.db
+
+# ============== CACHE ==============
+.cache/
+*.cache
+node_modules/
+
+# ============== RUNTIME ==============
+.tunnel.pid
+/tmp/
+
+# ============== CLAUDE ==============
+.claude/

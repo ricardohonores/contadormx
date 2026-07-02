@@ -50,7 +50,7 @@ frente a APIs externas), con fallback automático a OpenAI y Anthropic.
 
 La arquitectura híbrida es intencional: el frontend y el backend viven en la nube, pero la
 inferencia del modelo se hace en una máquina local con GPU NVIDIA, expuesta vía Cloudflare
-Tunnel. Ver [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) para el detalle.
+Tunnel. 
 
 ### Stack
 
@@ -90,7 +90,7 @@ contadormx/
 │   └── deploy-to-cloudrun.sh  # Deploy solo del frontend a Cloud Run
 ├── docker-compose.yml         # Orquestación local (postgres, redis, vllm, backend, frontend)
 ├── .env.example               # Plantilla de variables de entorno
-└── .vault                     # Nombres de items de Vaultwarden (no contiene secretos)
+└── .vault                     # Nombres de items de Vaultwarden
 ```
 
 ---
@@ -232,9 +232,3 @@ de régimen) están fijadas al ejercicio **2026** y a la reforma fiscal vigente.
 en `knowledge_base/` (Ley del ISR 2026, guías del SAT, cambios de la reforma, tipos de
 sociedad) es la fuente de verdad del chatbot.
 
-> Esta herramienta es informativa y no sustituye la asesoría de un contador o fiscalista
-> autorizado.
-
----
-
-**Última actualización:** 2026-07-01

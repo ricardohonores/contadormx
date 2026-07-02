@@ -27,6 +27,10 @@ htmlcov/
 # Sin el "/" tambien ignoraria el paquete Python backend/models/.
 /models/
 !/models/.gitkeep
+# El gitignore global del usuario ignora "models/" en cualquier nivel; re-incluir
+# explicitamente el paquete Python de modelos SQLAlchemy del backend.
+!backend/models/
+!backend/models/*.py
 data/
 *.bin
 *.safetensors

@@ -1,0 +1,6 @@
+# Secrets de Vaultwarden para este proyecto
+# Ejecuta: /vault-load  (requiere BW_SESSION exportado)
+anthropic
+hftoken
+postgres-local
+jwt-secrets

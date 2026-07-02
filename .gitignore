@@ -23,8 +23,10 @@ venv/
 htmlcov/
 
 # ============== MODELS & DATA ==============
-models/
-!models/.gitkeep
+# Anclado a la raiz: los pesos ML viven en ./models (ver docker-compose).
+# Sin el "/" tambien ignoraria el paquete Python backend/models/.
+/models/
+!/models/.gitkeep
 data/
 *.bin
 *.safetensors
